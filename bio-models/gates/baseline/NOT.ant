@@ -1,0 +1,23 @@
+// Taken from page 15, Appendix B.2 — "Osnove jezika Antimony" with example values
+
+model NOT_gate()
+
+    species R, P;
+    const R;
+
+    // Protein production and degradation
+    J1: -> P; alpha/(1 + (R/Kd)^n) + alpha0;
+    J2: P -> ; delta*P;
+
+    // Parameters
+    alpha = 20;
+    alpha0 = 0.1;
+    Kd = 10;
+    n = 2;
+    delta = 1;
+
+    // Initial conditions
+    R = 0;
+    P = 0;
+
+end
