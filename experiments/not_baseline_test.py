@@ -20,7 +20,7 @@ det = r.simulate(0, 50, 500, ["time", "[P]"])
 # Stochastic simulation (Gillespie)
 r.resetToOrigin()
 r.integrator = "gillespie"
-r.integrator.seed = 1234
+r.integrator.seed = 42
 stoch = r.simulate(0, 50, 500, ["time", "[P]"])
 
 # Plot simulations
