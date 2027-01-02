@@ -3,14 +3,10 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 # Paths
-ROOT = next(p for p in Path(__file__).resolve().parents
-            if (p / "bio-models").is_dir())
-
-NAME = Path(__file__).stem.replace("_baseline_test", "")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "bio-models").is_dir())
+NAME = Path(__file__).stem.replace("_baseline_test", "")   # "repressilator"
 MODEL_PATH = ROOT / "bio-models/gates/baseline" / f"{NAME.upper()}.ant"
-RESULTS_DIR = ROOT / "results"
-
-RESULTS_DIR.mkdir(exist_ok=True)
+RESULTS_DIR = ROOT / "results/baseline"
 
 # Load model
 r = te.loada(MODEL_PATH.read_text(encoding="utf-8-sig"))

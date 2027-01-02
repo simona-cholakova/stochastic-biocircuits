@@ -1,0 +1,30 @@
+//SCALED
+model SCALED_AND()
+
+    species P;
+    species $A, $B;
+    
+    // OMEGA USED HERE: production is multiplied by Omega (adds molecules faster in a bigger system)
+    J1: -> P; Omega * (alpha * ((A/Kd)^n / (1 + (A/Kd)^n)) * ((B/Kd)^n / (1 + (B/Kd)^n)) + alpha0);
+
+    // NO Omega here: delta * P already grows with the molecule count P
+    J2: P -> ; delta * P;
+
+    // OMEGA USED HERE: converts the count back to a normalised concentration
+    P_norm := P / Omega;
+
+    // OMEGA DEFINED HERE: default 1
+    Omega = 1;
+
+    // Parameters
+    alpha = 20;      // maximum production rate (when both A and B are fully ON)
+    alpha0 = 0.1;    // basal production (leakage) when the gate is off
+    Kd = 10;         // input level giving half-maximal activation (switching threshold)
+    n = 2;           // Hill coefficient (steepness of the switch)
+    delta = 1;       // degradation rate of P (per unit time)
+
+    A = 0;
+    B = 0;
+    P = 0;
+
+end

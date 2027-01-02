@@ -8,7 +8,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents
 
 NAME = Path(__file__).stem.replace("_baseline_test", "")
 MODEL_PATH = ROOT / "bio-models/gates/baseline" / f"{NAME.upper()}.ant"
-RESULTS_DIR = ROOT / "results"
+RESULTS_DIR = ROOT / "results/baseline"
 
 RESULTS_DIR.mkdir(exist_ok=True)
 
@@ -16,7 +16,7 @@ RESULTS_DIR.mkdir(exist_ok=True)
 r = te.loada(MODEL_PATH.read_text(encoding="utf-8-sig"))
 
 # Select molecular species
-species = r.model.getFloatingSpeciesIds()
+species = r.model.getFloatingSpeciesIds() # type: ignore
 selections = ["time"] + [f"[{s}]" for s in species]
 
 # Deterministic simulation

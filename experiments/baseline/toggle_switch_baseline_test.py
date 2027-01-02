@@ -8,7 +8,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents
 
 NAME = Path(__file__).stem.replace("_baseline_test", "")
 MODEL_PATH = ROOT / "bio-models/gates/baseline" / f"{NAME.upper()}.ant"
-RESULTS_DIR = ROOT / "results"
+RESULTS_DIR = ROOT / "results/baseline"
 
 RESULTS_DIR.mkdir(exist_ok=True)
 

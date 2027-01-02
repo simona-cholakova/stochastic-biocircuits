@@ -1,0 +1,45 @@
+//SCALED
+model SCALED_TOGGLE_SWITCH()
+
+    // Repressor protein COUNTS (not concentrations):
+    // N_U = repressor 1, N_V = repressor 2
+    species N_U, N_V;
+
+    // OMEGA DEFINED HERE: default 1
+    Omega = 1;
+
+    // Parameters from the BioModels model
+    alpha1 = 156.25;   // effective synthesis rate of repressor 1 (U)
+    alpha2 = 15.6;     // effective synthesis rate of repressor 2 (V)
+    beta   = 2.5;      // Hill coefficient: V repressing production of U
+    gam    = 1;        // Hill coefficient: U repressing production of V
+                       // (called "gamma" in BioModels; renamed because "gamma" is reserved in Antimony)
+    K      = 2.9618e-05;  // IPTG level for half-maximal inactivation of U repression
+    nu     = 2.0015;   // cooperativity of IPTG action
+    IPTG   = 0;        // inducer (normalised, clamped): 0 = no induction,
+                       // any larger value is huge compared with K, so it strongly weakens U's repression of V
+
+    // OMEGA USED HERE: counts converted to normalised concentrations
+    U := N_U / Omega;
+    V := N_V / Omega;
+
+    // Effective U after IPTG inactivation (equals U when IPTG = 0)
+    Umodif := U / (1 + IPTG/K)^nu;
+
+    // OMEGA USED HERE: production is multiplied by Omega.
+    // The repressor inside the Hill term is the normalised value, so the thresholds keep their meaning.
+    // J1: V represses production of U.   J3: U (via Umodif) represses production of V.
+    J1: -> N_U; Omega * alpha1 / (1 + V^beta);
+    J3: -> N_V; Omega * alpha2 / (1 + Umodif^gam);
+
+    // NO Omega here: the degradation rate (constant 1) already grows with the count
+    J2: N_U -> ; N_U;
+    J4: N_V -> ; N_V;
+
+    // Initial counts. These zeros are only placeholders: set the state you want from Python,
+    // U-high:  N_U = round(156*Omega), N_V = 0
+    // V-high:  N_U = round(0.33*Omega), N_V = round(11.7*Omega)
+    N_U = 0;
+    N_V = 0;
+
+end

@@ -3,12 +3,11 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 # Paths
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "bio-models").is_dir())
 MODEL_PATH = ROOT / "bio-models/gates/baseline/NOT.ant"
-RESULTS_DIR = ROOT / "results"
+RESULTS_DIR = ROOT / "results/baseline"
 
-RESULTS_DIR.mkdir(exist_ok=True)
-
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 # Load model
 r = te.loada(MODEL_PATH.read_text())
 

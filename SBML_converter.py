@@ -1,10 +1,10 @@
 import tellurium as te
 
-# Convert SBML to Antimony and saves it under antimonyFileName  
+# Convert SBML to Antimony and saves it under antimonyFileName
 
 path = "bio-models/SBML/"
-modelId = "BIOMD0000000012"
-antimonyFileName = "REPRESSILATOR.ant"
+modelId = "BIOMD0000000507"
+antimonyFileName = "TOGGLE_SWITCH.ant"
 
 antimony = te.sbmlToAntimony(path + modelId + "_url.xml")
 

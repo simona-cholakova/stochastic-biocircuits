@@ -1,0 +1,61 @@
+//SCALED
+model SCALED_REPRESSILATOR()
+
+    // X, Y, Z   = mRNA of LacI, TetR, cI (counts)
+    // PX, PY, PZ = the corresponding proteins (counts)
+    species PX, PY, PZ, X, Y, Z;
+
+    // OMEGA DEFINED HERE: default 1 = original BioModels system size
+    Omega = 1;
+
+    // Parameters from the BioModels model
+    tau_mRNA = 2;      // mRNA half-life (min)
+    tau_prot = 10;     // protein half-life (min)
+    eff = 20;          // translation efficiency: proteins made per mRNA lifetime
+    KM = 40;           // repressor level giving half-maximal repression (monomers per cell at Omega = 1)
+    n = 2;             // Hill coefficient (steepness of repression)
+    ps_a = 0.5;        // transcription rate of a free (active) promoter (transcripts/s)
+    ps_0 = 0.0005;     // transcription rate of a fully repressed promoter (leakage, transcripts/s)
+
+    // Derived constants (same formulas as in BioModels)
+    a_tr := (ps_a - ps_0)*60;      // repressible part of transcription (transcripts/min)
+    a0_tr := ps_0*60;              // leakage transcription (transcripts/min)
+    t_ave := tau_mRNA/ln(2);       // average mRNA lifetime (min)
+    kd_mRNA := ln(2)/tau_mRNA;     // mRNA degradation rate constant (1/min)
+    kd_prot := ln(2)/tau_prot;     // protein degradation rate constant (1/min)
+    k_tl := eff/t_ave;             // translation rate constant (proteins per mRNA per min)
+
+    // Transcription. The repression ring: PZ represses X, PX represses Y, PY represses Z
+    // (cI -| LacI, LacI -| TetR, TetR -| cI).
+    // OMEGA USED HERE: the whole rate is multiplied by Omega, and the repressor is converted to a normalised level (PZ/Omega) before entering the Hill term, so KM keeps its original meaning.
+    Reaction10: -> X; Omega * (a0_tr + a_tr*KM^n/(KM^n + (PZ/Omega)^n));
+    Reaction11: -> Y; Omega * (a0_tr + a_tr*KM^n/(KM^n + (PX/Omega)^n));
+    Reaction12: -> Z; Omega * (a0_tr + a_tr*KM^n/(KM^n + (PY/Omega)^n));
+
+    // Translation: mRNA makes protein. NO Omega: linear in the mRNA count.
+    Reaction4: -> PX; k_tl*X;
+    Reaction5: -> PY; k_tl*Y;
+    Reaction6: -> PZ; k_tl*Z;
+
+    // mRNA degradation. NO Omega: kd_mRNA*X already grows with the count.
+    Reaction1: X -> ; kd_mRNA*X;
+    Reaction2: Y -> ; kd_mRNA*Y;
+    Reaction3: Z -> ; kd_mRNA*Z;
+
+    // Protein degradation. NO Omega: kd_prot*PX already grows with the count.
+    Reaction7: PX -> ; kd_prot*PX;
+    Reaction8: PY -> ; kd_prot*PY;
+    Reaction9: PZ -> ; kd_prot*PZ;
+
+    // OMEGA USED HERE: counts converted back to normalised concentrations
+    // (compare these with the baseline proteins)
+    PX_norm := PX/Omega;
+    PY_norm := PY/Omega;
+    PZ_norm := PZ/Omega;
+
+    // Initial counts. The BioModels model starts with 20 TetR mRNA (Y) and nothing else;
+    // this asymmetry starts the oscillation. Values below are for Omega = 1; for other Omega set Y = round(20 * Omega) from Python.
+    PX = 0; PY = 0; PZ = 0;
+    X = 0; Y = 20; Z = 0;
+
+end

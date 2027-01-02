@@ -1,0 +1,35 @@
+//SCALED
+model SCALED_NOT()
+
+    species P;
+    species $R;          // input: HIGH input -> LOW output, LOW input -> HIGH output
+
+    // OMEGA USED HERE: production is multiplied by Omega
+    // (a bigger system makes molecules proportionally faster).
+    // Hill repression: high R -> production falls towards alpha0 (leakage).
+    J1: -> P; Omega * (alpha/(1 + (R/Kd)^n) + alpha0);
+
+    // NO Omega here: delta * P already grows with the molecule count P
+    J2: P -> ; delta*P;
+
+    // OMEGA USED HERE: converts the count back to a normalised concentration
+    // (compare this with the baseline P)
+    P_norm := P / Omega;
+
+    // OMEGA DEFINED HERE: default 1 = same as the baseline model
+    Omega = 1;
+
+    // Parameters
+    alpha = 20;      // max production rate
+    alpha0 = 0.1;    // leakage (basal production)
+    Kd = 10;         // input level at half-maximal repression
+    n = 2;           // Hill coefficient (steepness)
+    delta = 1;       // degradation rate
+
+    // Input (normalised concentration): 0 = LOW, 100 = HIGH
+    R = 0;
+
+    // Initial output count
+    P = 0;
+
+end
